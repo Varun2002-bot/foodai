@@ -43,7 +43,12 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/swagger-ui.html"
                         ).permitAll()
-                        .requestMatchers("/api/v1/users/me").hasAnyRole(String.valueOf(Role.CUSTOMER), String.valueOf(Role.ADMIN))
+                        .requestMatchers("/api/v1/users/me").hasAnyRole(
+                                String.valueOf(Role.CUSTOMER),
+                                String.valueOf(Role.RESTAURANT_OWNER),
+                                String.valueOf(Role.DELIVERY_PARTNER),
+                                String.valueOf(Role.ADMIN)
+                        )
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
@@ -54,7 +59,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("http://localhost:5173"));
+        config.setAllowedOriginPatterns(List.of("http://localhost:*", "http://127.0.0.1:*"));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
 

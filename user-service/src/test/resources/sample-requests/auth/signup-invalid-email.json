@@ -1,0 +1,7 @@
+{
+  "name": "Bad Email",
+  "email": "not-an-email",
+  "password": "Password@123",
+  "role": "CUSTOMER"
+}
+

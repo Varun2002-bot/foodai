@@ -19,11 +19,14 @@ spring:
       hibernate:
         jdbc.time_zone: Asia/Kolkata
         dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: user_service
         format_sql: true
 
   flyway:
     locations: classpath:db/migration
-    baseline-on-migrate: true
+    schemas: user_service
+    default-schema: user_service
+    table: user_service_flyway_schema_history
 
 app:
   jwt:
