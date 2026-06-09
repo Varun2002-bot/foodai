@@ -1,0 +1,13 @@
+.git
+.idea
+**/target
+**/*.class
+**/*.jar
+**/*.war
+frontend/node_modules
+frontend/dist
+frontend/vite.log
+frontend/vite.err.log
+*.log
+.env
+docker-compose.override.yml

@@ -1,0 +1,120 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: foodai-postgres
+    environment:
+      POSTGRES_DB: foodai
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      TZ: Asia/Kolkata
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  user-service:
+    build:
+      context: .
+      dockerfile: user-service/Dockerfile
+    container_name: foodai-user-service
+    depends_on:
+      - postgres
+    environment:
+      SERVER_PORT: 8082
+      DB_URL: jdbc:postgresql://postgres:5432/foodai?options=-c%20TimeZone=Asia/Kolkata
+      DB_USERNAME: postgres
+      DB_PASSWORD: password
+      JWT_SECRET: Zm9vZGFpLXN1cGVyLXNlY3JldC1rZXktZm9yLWhzMjU2LXRva2VuLXNpZ25pbmctMDEyMzQ1Njc4OQ==
+      JWT_EXPIRATION_MILLIS: 3600000
+    ports:
+      - "8082:8082"
+
+  restaurant-service:
+    build:
+      context: .
+      dockerfile: restaurant-service/Dockerfile
+    container_name: foodai-restaurant-service
+    depends_on:
+      - postgres
+    environment:
+      SERVER_PORT: 8083
+      DB_URL: jdbc:postgresql://postgres:5432/foodai?options=-c%20TimeZone=Asia/Kolkata
+      DB_USERNAME: postgres
+      DB_PASSWORD: password
+      JWT_SECRET: Zm9vZGFpLXN1cGVyLXNlY3JldC1rZXktZm9yLWhzMjU2LXRva2VuLXNpZ25pbmctMDEyMzQ1Njc4OQ==
+    ports:
+      - "8083:8083"
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: notification-service/Dockerfile
+    container_name: foodai-notification-service
+    depends_on:
+      - postgres
+    environment:
+      SERVER_PORT: 8086
+      DB_URL: jdbc:postgresql://postgres:5432/foodai?options=-c%20TimeZone=Asia/Kolkata
+      DB_USERNAME: postgres
+      DB_PASSWORD: password
+      JWT_SECRET: Zm9vZGFpLXN1cGVyLXNlY3JldC1rZXktZm9yLWhzMjU2LXRva2VuLXNpZ25pbmctMDEyMzQ1Njc4OQ==
+    ports:
+      - "8086:8086"
+
+  order-service:
+    build:
+      context: .
+      dockerfile: order-service/Dockerfile
+    container_name: foodai-order-service
+    depends_on:
+      - postgres
+      - restaurant-service
+      - notification-service
+    environment:
+      SERVER_PORT: 8084
+      DB_URL: jdbc:postgresql://postgres:5432/foodai?options=-c%20TimeZone=Asia/Kolkata
+      DB_USERNAME: postgres
+      DB_PASSWORD: password
+      JWT_SECRET: Zm9vZGFpLXN1cGVyLXNlY3JldC1rZXktZm9yLWhzMjU2LXRva2VuLXNpZ25pbmctMDEyMzQ1Njc4OQ==
+      RESTAURANT_SERVICE_BASE_URL: http://restaurant-service:8083
+      NOTIFICATION_SERVICE_BASE_URL: http://notification-service:8086
+    ports:
+      - "8084:8084"
+
+  ai-service:
+    build:
+      context: .
+      dockerfile: ai-service/Dockerfile
+    container_name: foodai-ai-service
+    depends_on:
+      - restaurant-service
+    environment:
+      SERVER_PORT: 8085
+      JWT_SECRET: Zm9vZGFpLXN1cGVyLXNlY3JldC1rZXktZm9yLWhzMjU2LXRva2VuLXNpZ25pbmctMDEyMzQ1Njc4OQ==
+      RESTAURANT_SERVICE_BASE_URL: http://restaurant-service:8083
+    ports:
+      - "8085:8085"
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    container_name: foodai-api-gateway
+    depends_on:
+      - user-service
+      - restaurant-service
+      - order-service
+      - ai-service
+      - notification-service
+    environment:
+      SERVER_PORT: 8080
+      USER_SERVICE_BASE_URL: http://user-service:8082
+      RESTAURANT_SERVICE_BASE_URL: http://restaurant-service:8083
+      ORDER_SERVICE_BASE_URL: http://order-service:8084
+      AI_SERVICE_BASE_URL: http://ai-service:8085
+      NOTIFICATION_SERVICE_BASE_URL: http://notification-service:8086
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres-data:

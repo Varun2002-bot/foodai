@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOriginPatterns:
+              - "http://localhost:*"
+              - "http://127.0.0.1:*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowedHeaders:
+              - "*"
+      routes:
+        - id: user-service
+          uri: ${services.user.base-url}
+          predicates:
+            - Path=/api/v1/auth/**,/api/v1/users/**,/api/v1/admin/**
+        - id: restaurant-service
+          uri: ${services.restaurant.base-url}
+          predicates:
+            - Path=/api/v1/restaurants/**,/api/v1/internal/menu-items/**
+        - id: order-service
+          uri: ${services.order.base-url}
+          predicates:
+            - Path=/api/v1/orders/**
+        - id: ai-service
+          uri: ${services.ai.base-url}
+          predicates:
+            - Path=/api/v1/ai/**
+        - id: notification-service
+          uri: ${services.notification.base-url}
+          predicates:
+            - Path=/api/v1/notifications/**,/api/v1/internal/notifications/**
+
+services:
+  user:
+    base-url: ${USER_SERVICE_BASE_URL:http://localhost:8082}
+  restaurant:
+    base-url: ${RESTAURANT_SERVICE_BASE_URL:http://localhost:8083}
+  order:
+    base-url: ${ORDER_SERVICE_BASE_URL:http://localhost:8084}
+  ai:
+    base-url: ${AI_SERVICE_BASE_URL:http://localhost:8085}
+  notification:
+    base-url: ${NOTIFICATION_SERVICE_BASE_URL:http://localhost:8086}
+
+server:
+  port: ${SERVER_PORT:8080}

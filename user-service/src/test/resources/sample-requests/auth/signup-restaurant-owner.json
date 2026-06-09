@@ -1,0 +1,7 @@
+{
+  "name": "Restaurant Owner",
+  "email": "owner.user@example.com",
+  "password": "OwnerPass@123",
+  "role": "RESTAURANT_OWNER"
+}
+
